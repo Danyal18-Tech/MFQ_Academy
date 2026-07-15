@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MFQ Academy - Attendance Management</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#123a7a">
+<link rel="icon" type="image/png" href="./logo.png">
+<link rel="apple-touch-icon" href="./logo.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MFQ Academy">
+<style>
+  :root{
+    --blue-900:#0b2a5b;
+    --blue-800:#123a7a;
+    --blue-700:#1a4b9c;
+    --blue-600:#2563c9;
+    --blue-500:#3b82f6;
+    --gold-600:#b8891a;
+    --gold-500:#d4a72c;
+    --gold-400:#e6c458;
+    --gold-100:#fbf1d6;
+    --white:#ffffff;
+    --bg:#eef2fb;
+    --card:#ffffff;
+    --text:#132145;
+    --text-soft:#5b6785;
+    --border:#dbe3f5;
+    --present:#1f9d55;
+    --absent:#d64545;
+    --leave:#d4a72c;
+    --radius:16px;
+    --shadow:0 10px 30px rgba(18,58,122,0.12);
+  }
+  [data-theme="dark"]{
+    --bg:#0a132b;
+    --card:#101d40;
+    --text:#eef2fb;
+    --text-soft:#a9b6da;
+    --border:#22315e;
+    --white:#0f1c3d;
+    --shadow:0 10px 30px rgba(0,0,0,0.45);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    transition:background .3s ease, color .3s ease;
+    padding-bottom:60px;
+  }
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:var(--gold-500);border-radius:10px;}
+
+  header.topbar{
+    background:linear-gradient(135deg,var(--blue-900) 0%, var(--blue-700) 55%, var(--blue-600) 100%);
+    color:#fff;
+    padding:18px 24px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  header.topbar::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:radial-gradient(circle at 90% -20%, rgba(212,167,44,0.35), transparent 55%);
+    pointer-events:none;
+  }
+  .topbar-inner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    position:relative;
+    z-index:1;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .logo-wrap{
+    width:64px;height:64px;border-radius:50%;
+    background:var(--white);
+    border:3px solid var(--gold-500);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;flex-shrink:0;
+    box-shadow:0 4px 14px rgba(0,0,0,0.25);
+  }
+  .logo-wrap img{width:100%;height:100%;object-fit:cover;}
+  .logo-wrap span{font-size:11px;color:var(--blue-700);text-align:center;font-weight:600;padding:2px;}
+  .brand-text h1{
+    margin:0;
+    font-size:26px;
+    letter-spacing:0.5px;
+    background:linear-gradient(90deg,#ffffff, var(--gold-400));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    font-weight:800;
+  }
+  .brand-text p{
+    margin:2px 0 0;
+    font-size:13px;
+    color:#e3ebff;
+    opacity:0.9;
+  }
+  .topbar-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    border:none;
+    cursor:pointer;
+    padding:10px 16px;
+    border-radius:10px;
+    font-size:14px;
+    font-weight:600;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(0.96);}
+  .btn-gold{
+    background:linear-gradient(135deg,var(--gold-500),var(--gold-600));
+    color:#2a1c00;
+    box-shadow:0 4px 12px rgba(184,137,26,0.4);
+  }
+  .btn-gold:hover{box-shadow:0 6px 18px rgba(184,137,26,0.55);}
+  .btn-outline{
+    background:rgba(255,255,255,0.08);
+    color:#fff;
+    border:1px solid rgba(255,255,255,0.5);
+  }
+  .btn-outline:hover{background:rgba(255,255,255,0.2);}
+  .btn-blue{
+    background:linear-gradient(135deg,var(--blue-600),var(--blue-800));
+    color:#fff;
+    box-shadow:0 4px 12px rgba(37,99,201,0.35);
+  }
+  .btn-blue:hover{box-shadow:0 6px 18px rgba(37,99,201,0.5);}
+  .btn-red{
+    background:linear-gradient(135deg,#e05252,#b32828);
+    color:#fff;
+  }
+  .btn-ghost{
+    background:transparent;
+    color:var(--blue-700);
+    border:1px solid var(--border);
+  }
+  [data-theme="dark"] .btn-ghost{color:var(--gold-400);}
+  .btn-sm{padding:6px 10px;font-size:12px;border-radius:8px;}
+
+  nav.tabs{
+    display:flex;
+    gap:8px;
+    padding:14px 24px;
+    background:var(--card);
+    box-shadow:0 2px 10px rgba(18,58,122,0.06);
+    flex-wrap:wrap;
+    position:sticky;
+    top:0;
+    z-index:50;
+  }
+  .tab-btn{
+    padding:10px 18px;
+    border-radius:999px;
+    background:var(--bg);
+    color:var(--text-soft);
+    border:1px solid var(--border);
+    cursor:pointer;
+    font-weight:600;
+    font-size:14px;
+    transition:all .2s ease;
+  }
+  .tab-btn.active{
+    background:linear-gradient(135deg,var(--blue-700),var(--blue-600));
+    color:#fff;
+    border-color:transparent;
+    box-shadow:0 4px 12px rgba(37,99,201,0.35);
+  }
+  .tab-btn:hover:not(.active){background:var(--gold-100);color:var(--blue-800);}
+  [data-theme="dark"] .tab-btn:hover:not(.active){background:#1a2a52;color:var(--gold-400);}
+
+  .menu-wrap{position:relative;}
+  .menu-toggle-btn{
+    background:rgba(255,255,255,0.12);
+    color:#fff;
+    border:1px solid rgba(255,255,255,0.5);
+    width:44px;height:44px;
+    border-radius:12px;
+    font-size:22px;
+    font-weight:700;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    line-height:1;
+    transition:background .15s ease;
+  }
+  .menu-toggle-btn:hover{background:rgba(255,255,255,0.24);}
+  .menu-dropdown{
+    position:fixed;
+    min-width:240px;
+    max-height:80vh;
+    overflow-y:auto;
+    background:var(--card);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:14px;
+    box-shadow:0 14px 34px rgba(0,0,0,0.28);
+    padding:10px;
+    z-index:500;
+    display:none;
+  }
+  .menu-dropdown.open{display:block;}
+  .menu-section-label{
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:0.6px;
+    text-transform:uppercase;
+    color:var(--text-soft);
+    padding:8px 10px 4px;
+  }
+  .menu-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    width:100%;
+    text-align:left;
+    background:transparent;
+    border:none;
+    border-radius:10px;
+    padding:10px 10px;
+    font-size:14px;
+    font-weight:600;
+    color:var(--text);
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .menu-item:hover{background:var(--bg);}
+  .menu-item.active{
+    background:linear-gradient(135deg,var(--blue-700),var(--blue-600));
+    color:#fff;
+  }
+  .menu-divider{height:1px;background:var(--border);margin:8px 4px;}
+
+  main{
+    max-width:1200px;
+    margin:24px auto;
+    padding:0 20px;
+  }
+  .page{display:none;animation:fadeUp .4s ease;}
+  .page.active{display:block;}
+  @keyframes fadeUp{
+    from{opacity:0;transform:translateY(14px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:22px;
+    margin-bottom:22px;
+    border:1px solid var(--border);
+  }
+  .card h2{
+    margin:0 0 16px;
+    font-size:19px;
+    color:var(--blue-800);
+    display:flex;align-items:center;gap:8px;
+  }
+  [data-theme="dark"] .card h2{color:var(--gold-400);}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:14px;
+  }
+  .field label{
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    color:var(--text-soft);
+    margin-bottom:6px;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+  }
+  .field input, .field select{
+    width:100%;
+    padding:11px 12px;
+    border-radius:10px;
+    border:1.5px solid var(--border);
+    background:var(--bg);
+    color:var(--text);
+    font-size:14px;
+    outline:none;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .field input:focus, .field select:focus{
+    border-color:var(--blue-600);
+    box-shadow:0 0 0 3px rgba(37,99,201,0.15);
+  }
+
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:16px;
+  }
+  .stat-card{
+    border-radius:14px;
+    padding:18px;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .stat-card .num{font-size:30px;font-weight:800;}
+  .stat-card .lbl{font-size:13px;opacity:0.9;margin-top:4px;}
+  .stat-total{background:linear-gradient(135deg,var(--blue-800),var(--blue-600));}
+  .stat-present{background:linear-gradient(135deg,#1f9d55,#0f7a3c);}
+  .stat-absent{background:linear-gradient(135deg,#d64545,#a52424);}
+  .stat-leave{background:linear-gradient(135deg,var(--gold-500),var(--gold-600));color:#2a1c00;}
+  .stat-pct{background:linear-gradient(135deg,#5b3fbd,#3d2789);}
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+  }
+  thead th{
+    background:linear-gradient(135deg,var(--blue-800),var(--blue-600));
+    color:#fff;
+    padding:12px 10px;
+    text-align:left;
+    position:sticky;top:0;
+  }
+  thead th:first-child{border-top-left-radius:10px;}
+  thead th:last-child{border-top-right-radius:10px;}
+  tbody td{
+    padding:10px;
+    border-bottom:1px solid var(--border);
+  }
+  tbody tr:hover{background:var(--gold-100);}
+  [data-theme="dark"] tbody tr:hover{background:#152449;}
+  .table-wrap{overflow-x:auto;border-radius:10px;}
+
+  .status-btn{
+    border:none;
+    width:36px;height:36px;
+    border-radius:8px;
+    margin-right:6px;
+    font-weight:800;
+    cursor:pointer;
+    color:#fff;
+    opacity:0.4;
+    transition:all .15s ease;
+  }
+  .status-btn.on{opacity:1;transform:scale(1.08);box-shadow:0 3px 10px rgba(0,0,0,0.3);}
+  .status-P{background:var(--present);}
+  .status-A{background:var(--absent);}
+  .status-L{background:var(--leave);color:#2a1c00;}
+
+  .badge{
+    display:inline-block;
+    padding:3px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+  }
+  .badge-P{background:#d5f5e3;color:#1f9d55;}
+  .badge-A{background:#fbdada;color:#d64545;}
+  .badge-L{background:#fbf1d6;color:#b8891a;}
+  [data-theme="dark"] .badge-P{background:#0f3a24;}
+  [data-theme="dark"] .badge-A{background:#3a1414;}
+  [data-theme="dark"] .badge-L{background:#3a2c0a;}
+
+  .toolbar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:16px;
+    justify-content:space-between;
+  }
+  .toolbar-left{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+
+  .datebox{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    background:var(--bg);
+    border:1px dashed var(--gold-500);
+    border-radius:12px;
+    padding:12px 16px;
+    margin-bottom:16px;
+    font-size:14px;
+  }
+  .datebox b{color:var(--blue-700);}
+  [data-theme="dark"] .datebox b{color:var(--gold-400);}
+
+  .empty{
+    text-align:center;
+    padding:40px 20px;
+    color:var(--text-soft);
+  }
+  .empty div.icon{font-size:40px;margin-bottom:10px;}
+
+  footer{
+    text-align:center;
+    color:var(--text-soft);
+    font-size:13px;
+    padding:20px;
+  }
+
+  .modal-bg{
+    position:fixed;inset:0;
+    background:rgba(10,20,45,0.55);
+    display:none;
+    align-items:center;justify-content:center;
+    z-index:200;
+    padding:16px;
+    animation:fadeUp .2s ease;
+  }
+  .modal-bg.active{display:flex;}
+  .modal{
+    background:var(--card);
+    border-radius:16px;
+    padding:24px;
+    max-width:420px;
+    width:100%;
+    box-shadow:0 20px 60px rgba(0,0,0,0.35);
+    border:1px solid var(--border);
+  }
+  .modal h3{margin-top:0;color:var(--blue-800);}
+  [data-theme="dark"] .modal h3{color:var(--gold-400);}
+  .modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+
+  .toast{
+    position:fixed;
+    bottom:24px;left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--blue-800);
+    color:#fff;
+    padding:12px 22px;
+    border-radius:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    opacity:0;
+    pointer-events:none;
+    transition:all .3s ease;
+    z-index:300;
+    font-size:14px;
+    font-weight:600;
+    border-left:4px solid var(--gold-500);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  #printArea, #testPrintArea, #blankPrintArea{display:none;}
+
+  .marks-input{
+    width:78px;
+    padding:7px 8px;
+    border-radius:8px;
+    border:1.5px solid var(--border);
+    background:var(--bg);
+    color:var(--text);
+    font-size:13px;
+    outline:none;
+  }
+  .marks-input:focus{border-color:var(--blue-600);box-shadow:0 0 0 3px rgba(37,99,201,0.15);}
+
+  @media print{
+    body *{visibility:hidden;}
+    .print-active, .print-active *{visibility:visible;}
+    .print-active{
+      display:block !important;
+      position:absolute;top:0;left:0;width:100%;
+      padding:20px;
+      color:#000 !important;
+      background:#fff !important;
+    }
+    .no-print{display:none !important;}
+  }
+
+  @media (max-width:640px){
+    .brand-text h1{font-size:20px;}
+    .topbar-inner{flex-direction:row;align-items:flex-start;flex-wrap:nowrap;}
+    .topbar-actions{width:auto;justify-content:flex-end;flex-shrink:0;}
+    nav.tabs{padding:10px;}
+    main{padding:0 10px;}
+    .status-btn{width:32px;height:32px;font-size:12px;}
+  }
+</style>
+</head>
+<body data-theme="light">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo-wrap" id="logoWrap">
+        <span id="logoPlaceholder">MFQ<br>LOGO</span>
+        <img id="logoImg" style="display:none;">
+      </div>
+      <div class="brand-text">
+        <h1>MFQ Academy</h1>
+        <p id="headerInfoDisplay">Head of Organization: <span class="orgHeadText">Sir Faizan</span> &nbsp;|&nbsp; Management: <span class="managementText">Sir Touqeer</span></p>
+        <div id="headerInfoEdit" class="no-print" style="display:none;margin-top:8px;">
+          <input type="text" id="orgHeadInput" placeholder="Head of Organization name" style="padding:6px 10px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.12);color:#fff;font-size:13px;margin-bottom:6px;width:220px;max-width:70vw;">
+          <br>
+          <input type="text" id="managementInput" placeholder="Management name" style="padding:6px 10px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.12);color:#fff;font-size:13px;width:220px;max-width:70vw;">
+          <div style="margin-top:8px;display:flex;gap:8px;">
+            <button class="btn btn-gold" style="padding:6px 14px;font-size:12px;" onclick="saveHeaderInfo()">💾 Save</button>
+            <button class="btn btn-outline" style="padding:6px 14px;font-size:12px;" onclick="cancelHeaderEdit()">✖ Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-actions no-print">
+      <input type="file" id="logoInput" accept="image/*" style="display:none;">
+      <div class="menu-wrap">
+        <button class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleMainMenu(event)" aria-label="Menu">⋮</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="menu-dropdown" id="mainMenuDropdown">
+  <div class="menu-section-label">Menu</div>
+  <button class="menu-item tab-btn active" data-page="dashboard" onclick="showPage('dashboard')">📊 Dashboard</button>
+  <button class="menu-item tab-btn" data-page="students" onclick="showPage('students')">🎓 Students</button>
+  <button class="menu-item tab-btn" data-page="attendance" onclick="showPage('attendance')">📝 Attendance</button>
+  <button class="menu-item tab-btn" data-page="testdata" onclick="showPage('testdata')">🧪 Test Data</button>
+  <button class="menu-item tab-btn" data-page="blankpage" onclick="showPage('blankpage')">📄 Blank Page</button>
+  <button class="menu-item tab-btn" data-page="history" onclick="showPage('history')">🗂️ History</button>
+  <div class="menu-divider"></div>
+  <div class="menu-section-label">Profile Setting</div>
+  <button class="menu-item" onclick="menuUploadLogo()">🖼️ Upload Logo</button>
+  <button class="menu-item" onclick="menuEditNames()">✏️ Edit Names</button>
+  <div class="menu-divider"></div>
+  <button class="menu-item" id="menuThemeToggle" onclick="menuToggleTheme()">🌙 Dark Mode</button>
+</div>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <section class="page active" id="page-dashboard">
+    <div class="card">
+      <h2>📊 Overview</h2>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="field">
+            <label>Class</label>
+            <select id="dashClass" onchange="renderDashboard()"></select>
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="dashDate" onchange="renderDashboard()">
+          </div>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card stat-total"><div class="num" id="statTotal">0</div><div class="lbl">Total Students</div></div>
+        <div class="stat-card stat-present"><div class="num" id="statPresent">0</div><div class="lbl">Present</div></div>
+        <div class="stat-card stat-absent"><div class="num" id="statAbsent">0</div><div class="lbl">Absent</div></div>
+        <div class="stat-card stat-leave"><div class="num" id="statLeave">0</div><div class="lbl">Leave</div></div>
+        <div class="stat-card stat-pct"><div class="num" id="statPct">0%</div><div class="lbl">Attendance %</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🏫 Students Per Class</h2>
+      <div class="table-wrap">
+        <table id="classSummaryTable">
+          <thead><tr><th>Class</th><th>Total Students</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- STUDENTS -->
+  <section class="page" id="page-students">
+    <div class="card">
+      <h2 id="studentFormTitle">➕ Add Student</h2>
+      <div class="grid">
+        <div class="field">
+          <label>Student Name</label>
+          <input type="text" id="stuName" placeholder="e.g. Ahmed Ali">
+        </div>
+        <div class="field">
+          <label>Father Name</label>
+          <input type="text" id="stuFather" placeholder="e.g. Muhammad Ali">
+        </div>
+        <div class="field">
+          <label>Roll Number</label>
+          <input type="text" id="stuRoll" placeholder="e.g. 101">
+        </div>
+        <div class="field">
+          <label>Class</label>
+          <select id="stuClass" onchange="refreshStuCourseUI()"></select>
+        </div>
+        <div class="field" id="stuCourseField" style="display:none;">
+          <label>Course Name <span style="color:#d64545;">*</span></label>
+          <input type="text" id="stuCourse" placeholder="e.g. Amazon FBA">
+        </div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-blue" id="saveStuBtn" onclick="saveStudent()">💾 Save Student</button>
+        <button class="btn btn-ghost" id="cancelEditBtn" style="display:none" onclick="cancelEdit()">✖ Cancel Edit</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📋 All Students</h2>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="field" style="min-width:220px;">
+            <label>Search</label>
+            <input type="text" id="stuSearch" placeholder="Search by name, roll, class..." oninput="renderStudentTable()">
+          </div>
+          <div class="field" style="min-width:180px;">
+            <label>Filter Class</label>
+            <select id="stuFilterClass" onchange="renderStudentTable()"></select>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Roll No</th><th>Name</th><th>Father Name</th><th>Class</th><th>Actions</th></tr></thead>
+          <tbody id="studentTableBody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="studentEmpty" style="display:none;">
+        <div class="icon">🗒️</div>
+        <div>No students found. Add your first student above.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLANK PAGE -->
+  <section class="page" id="page-blankpage">
+    <div class="card">
+      <h2>📄 Blank Page</h2>
+      <div class="field" style="max-width:560px;">
+        <label>Subject</label>
+        <input type="text" id="blankTitle" placeholder="Subject: type a title / heading..." oninput="handleBlankInput()">
+      </div>
+      <div class="field" style="margin-top:16px;">
+        <label>Content</label>
+        <textarea id="blankBody" maxlength="45000" rows="16" placeholder="Type your announcement, notice, or any content here..." oninput="handleBlankInput()" style="width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;font-family:inherit;resize:vertical;min-height:320px;line-height:1.5;"></textarea>
+        <div style="text-align:right;font-size:12px;color:var(--text-soft);margin-top:6px;" id="blankCharCount">0 / 45000 characters</div>
+      </div>
+      <div class="toolbar no-print" style="margin-top:16px;justify-content:flex-end;">
+        <div class="toolbar-left">
+          <button class="btn btn-gold" onclick="printBlankPage()">🖨️ Print (A4)</button>
+          <button class="btn btn-outline" style="color:var(--blue-700);border-color:var(--blue-600);" onclick="downloadBlankPNG()">⬇️ Download PNG</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ATTENDANCE -->
+  <section class="page" id="page-attendance">
+    <div class="card">
+      <h2>📝 Mark Attendance</h2>
+      <div class="grid">
+        <div class="field">
+          <label>Class</label>
+          <select id="attClass" onchange="refreshAttCourseUI(); renderAttendance();"></select>
+        </div>
+        <div class="field" id="attCourseField" style="display:none;">
+          <label>Course <span style="color:#d64545;">*</span></label>
+          <input type="text" id="attCourse" placeholder="e.g. Amazon FBA Batch 3" oninput="onAttCourseInput()">
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="attDate" onchange="refreshAttCourseUI(); renderAttendance();">
+        </div>
+      </div>
+      <div class="datebox">
+        <div>📅 Day: <b id="attDay">-</b></div>
+        <div>🗓️ Month: <b id="attMonth">-</b></div>
+        <div>📆 Year: <b id="attYear">-</b></div>
+      </div>
+      <div class="toolbar no-print">
+        <div class="toolbar-left">
+          <button class="btn btn-blue btn-sm" onclick="markAll('P')">✅ Mark All Present</button>
+          <button class="btn btn-red btn-sm" onclick="markAll('A')">❌ Mark All Absent</button>
+        </div>
+        <div class="toolbar-left">
+          <button class="btn btn-gold" onclick="printAttendance()">🖨️ Print (A4)</button>
+          <button class="btn btn-outline" style="color:var(--blue-700);border-color:var(--blue-600);" onclick="downloadPNG()">⬇️ Download PNG</button>
+          <button class="btn btn-blue" onclick="saveHistory()">🗂️ Save to History</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Roll No</th><th>Name</th><th>Father Name</th><th>Attendance</th><th>Status</th></tr></thead>
+          <tbody id="attendanceTableBody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="attendanceEmpty" style="display:none;">
+        <div class="icon">🚫</div>
+        <div>No students found in this class yet. Add students first.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="page" id="page-history">
+    <div class="card">
+      <h2>🗂️ Attendance History</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Day</th><th>Class</th><th>Present</th><th>Absent</th><th>Leave</th><th>Saved At</th><th>Actions</th></tr></thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="historyEmpty" style="display:none;">
+        <div class="icon">📭</div>
+        <div>No saved attendance history yet.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧪 Test History</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Day</th><th>Class</th><th>Subject</th><th>Type</th><th>Total Marks</th><th>Saved At</th><th>Actions</th></tr></thead>
+          <tbody id="testHistoryTableBody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="testHistoryEmpty" style="display:none;">
+        <div class="icon">📭</div>
+        <div>No saved test history yet.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEST DATA -->
+  <section class="page" id="page-testdata">
+    <div class="card">
+      <h2>🧪 Test Data</h2>
+      <div class="grid">
+        <div class="field">
+          <label>Class</label>
+          <select id="tdClass" onchange="refreshTdCourseUI(); renderTestData();"></select>
+        </div>
+        <div class="field" id="tdCourseField" style="display:none;">
+          <label>Course <span style="color:#d64545;">*</span></label>
+          <input type="text" id="tdCourse" placeholder="e.g. Amazon FBA Batch 3" oninput="onTdCourseInput()" onchange="renderTestData()">
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="tdDate" onchange="refreshTdCourseUI(); renderTestData();">
+        </div>
+        <div class="field">
+          <label>Test Type</label>
+          <select id="tdTestType" onchange="renderTestData()">
+            <option value="Daily">Daily</option>
+            <option value="Weekly">Weekly</option>
+            <option value="Monthly">Monthly</option>
+          </select>
+        </div>
+        <div class="field" id="tdSubjectField">
+          <label>Subject</label>
+          <input type="text" id="tdSubject" placeholder="e.g. Mathematics" onchange="renderTestData()">
+        </div>
+        <div class="field">
+          <label>Total Marks (applies to all)</label>
+          <input type="number" min="0" id="tdTotalMarks" placeholder="e.g. 100" oninput="updateTotalMarks()">
+        </div>
+      </div>
+      <div class="datebox">
+        <div>📅 Day: <b id="tdDay">-</b></div>
+        <div>🗓️ Month: <b id="tdMonth">-</b></div>
+        <div>📆 Year: <b id="tdYear">-</b></div>
+      </div>
+      <div class="toolbar no-print">
+        <div class="toolbar-left">
+          <span style="font-size:12px;color:var(--text-soft);">Set Total Marks once above — it applies to every student. Enter each student's Obtained Marks; Percentage calculates automatically. Up to 80 students supported.</span>
+        </div>
+        <div class="toolbar-left">
+          <button class="btn btn-blue" onclick="saveTestHistory()">💾 Save History</button>
+          <button class="btn btn-gold" onclick="printTestData()">🖨️ Print (A4)</button>
+          <button class="btn btn-outline" style="color:var(--blue-700);border-color:var(--blue-600);" onclick="downloadTestPNG()">⬇️ Download PNG</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>S.No</th><th>Student Name</th><th>Total Marks</th><th>Obtained Marks</th><th>Percentage</th></tr></thead>
+          <tbody id="testDataTableBody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="testDataEmpty" style="display:none;">
+        <div class="icon">🚫</div>
+        <div>No students found in this class yet. Add students first.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="no-print">MFQ Academy Attendance System &copy; <span id="yearNow"></span> — Works 100% Offline</footer>
+
+<!-- Delete confirm modal -->
+<div class="modal-bg" id="deleteModal">
+  <div class="modal">
+    <h3>Delete Student?</h3>
+    <p>This action cannot be undone. Are you sure you want to permanently delete this student?</p>
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-red" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Hidden print-only area -->
+<div id="printArea">
+  <div style="display:flex;align-items:center;gap:16px;border-bottom:3px solid #b8891a;padding-bottom:12px;margin-bottom:16px;">
+    <img id="printLogo" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #b8891a;display:none;">
+    <div>
+      <h1 style="margin:0;color:#123a7a;font-size:24px;">MFQ Academy</h1>
+      <p style="margin:2px 0;font-size:13px;">Head of Organization: <span class="orgHeadText">Sir Faizan</span> &nbsp;|&nbsp; Management: <span class="managementText">Sir Touqeer</span></p>
+    </div>
+  </div>
+  <div style="display:flex;gap:24px;font-size:14px;margin-bottom:14px;flex-wrap:wrap;">
+    <div><b id="printClassLabel">Class:</b> <span id="printClass"></span></div>
+    <div><b>Date:</b> <span id="printDate"></span></div>
+    <div><b>Day:</b> <span id="printDay"></span></div>
+  </div>
+  <table style="width:100%;border-collapse:collapse;font-size:13px;">
+    <thead>
+      <tr style="background:#123a7a;color:#fff;">
+        <th style="padding:8px;border:1px solid #ccc;">Roll No</th>
+        <th style="padding:8px;border:1px solid #ccc;">Name</th>
+        <th style="padding:8px;border:1px solid #ccc;">Father Name</th>
+        <th style="padding:8px;border:1px solid #ccc;">Status</th>
+      </tr>
+    </thead>
+    <tbody id="printTableBody"></tbody>
+  </table>
+</div>
+
+<!-- Hidden print-only area: Test Data -->
+<div id="testPrintArea">
+  <div style="display:flex;align-items:center;gap:16px;border-bottom:3px solid #b8891a;padding-bottom:12px;margin-bottom:16px;">
+    <img id="tdPrintLogo" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #b8891a;display:none;">
+    <div>
+      <h1 style="margin:0;color:#123a7a;font-size:24px;">MFQ Academy</h1>
+      <p style="margin:2px 0;font-size:13px;">Head of Organization: <span class="orgHeadText">Sir Faizan</span> &nbsp;|&nbsp; Management: <span class="managementText">Sir Touqeer</span></p>
+    </div>
+  </div>
+  <div style="display:flex;gap:24px;font-size:14px;margin-bottom:14px;flex-wrap:wrap;">
+    <div><b id="tdPrintClassLabel">Class:</b> <span id="tdPrintClass"></span></div>
+    <div><b>Test Type:</b> <span id="tdPrintType"></span></div>
+    <div id="tdPrintSubjectRow"><b>Subject:</b> <span id="tdPrintSubject"></span></div>
+    <div><b>Date:</b> <span id="tdPrintDate"></span></div>
+    <div><b>Day:</b> <span id="tdPrintDay"></span></div>
+  </div>
+  <table style="width:100%;border-collapse:collapse;font-size:13px;">
+    <thead>
+      <tr style="background:#123a7a;color:#fff;">
+        <th style="padding:8px;border:1px solid #ccc;">S.No</th>
+        <th style="padding:8px;border:1px solid #ccc;">Student Name</th>
+        <th style="padding:8px;border:1px solid #ccc;">Total Marks</th>
+        <th style="padding:8px;border:1px solid #ccc;">Obtained Marks</th>
+        <th style="padding:8px;border:1px solid #ccc;">Percentage</th>
+      </tr>
+    </thead>
+    <tbody id="testPrintTableBody"></tbody>
+  </table>
+</div>
+
+<!-- Hidden print-only area: Blank Page -->
+<div id="blankPrintArea">
+  <div style="display:flex;align-items:center;gap:16px;border-bottom:3px solid #b8891a;padding-bottom:12px;margin-bottom:16px;">
+    <img id="blankPrintLogo" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #b8891a;display:none;">
+    <div>
+      <h1 style="margin:0;color:#123a7a;font-size:24px;">MFQ Academy</h1>
+      <p style="margin:2px 0;font-size:13px;">Head of Organization: <span class="orgHeadText">Sir Faizan</span> &nbsp;|&nbsp; Management: <span class="managementText">Sir Touqeer</span></p>
+    </div>
+  </div>
+  <div style="font-size:16px;font-weight:700;color:#123a7a;margin-bottom:14px;">
+    Subject: <span id="blankPrintTitle"></span>
+  </div>
+  <div id="blankPrintBody" style="white-space:pre-wrap;font-size:14px;line-height:1.6;color:#132145;"></div>
+</div>
+    <script>
+/* ============ CONSTANTS ============ */
+const CLASSES = ["Play Group","Nursery","Prep","Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","Special Class"];
+const STATUS_LABEL = {P:"Present", A:"Absent", L:"Leave"};
+
+/* ============ STORAGE HELPERS ============ */
+function loadJSON(key, fallback){
+  try{
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : fallback;
+  }catch(e){ return fallback; }
+}
+function saveJSON(key, val){
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+let students = loadJSON("mfq_students", []);
+let attendance = loadJSON("mfq_attendance", {}); // key: class|date -> {studentId: status}
+let history = loadJSON("mfq_history", []);
+let testHistory = loadJSON("mfq_test_history", []);
+let editingId = null;
+let deleteTargetId = null;
+let blankSaveTimer = null;
+
+/* ============ INIT ============ */
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("yearNow").textContent = new Date().getFullYear();
+  populateClassSelects();
+  restoreTheme();
+  restoreLogo();
+  bindLogoUpload();
+
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById("dashDate").value = today;
+  document.getElementById("attDate").value = today;
+  document.getElementById("tdDate").value = today;
+
+  renderStudentTable();
+  renderAttendance();
+  renderDashboard();
+  renderHistory();
+  renderTestData();
+  restoreBlankPage();
+  refreshAttCourseUI();
+  refreshTdCourseUI();
+  refreshStuCourseUI();
+  restoreHeaderInfo();
+});
+
+function populateClassSelects(){
+  const targets = ["stuClass","stuFilterClass","attClass","dashClass","tdClass"];
+  targets.forEach(id => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = "";
+    if(id === "stuFilterClass" || id === "dashClass"){
+      const optAll = document.createElement("option");
+      optAll.value = "ALL";
+      optAll.textContent = "All Classes";
+      sel.appendChild(optAll);
+    }
+    CLASSES.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+/* ============ TABS ============ */
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-"+name).classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelector(`.tab-btn[data-page="${name}"]`).classList.add("active");
+  if(name === "dashboard") renderDashboard();
+  if(name === "history") renderHistory();
+  closeMainMenu();
+}
+
+/* ============ 3-DOT MENU ============ */
+function toggleMainMenu(e){
+  if(e) e.stopPropagation();
+  const dropdown = document.getElementById("mainMenuDropdown");
+  const isOpen = dropdown.classList.contains("open");
+  if(isOpen){
+    closeMainMenu();
+  } else {
+    const btn = document.getElementById("menuToggleBtn");
+    const rect = btn.getBoundingClientRect();
+    dropdown.style.top = (rect.bottom + 8) + "px";
+    dropdown.style.right = (window.innerWidth - rect.right) + "px";
+    dropdown.style.left = "auto";
+    dropdown.classList.add("open");
+  }
+}
+function closeMainMenu(){
+  document.getElementById("mainMenuDropdown").classList.remove("open");
+}
+document.addEventListener("click", (e) => {
+  const dropdown = document.getElementById("mainMenuDropdown");
+  const wrap = document.querySelector(".menu-wrap");
+  if(dropdown && wrap && !wrap.contains(e.target) && !dropdown.contains(e.target)) closeMainMenu();
+});
+window.addEventListener("resize", closeMainMenu);
+function menuUploadLogo(){
+  closeMainMenu();
+  document.getElementById("logoInput").click();
+}
+function menuEditNames(){
+  closeMainMenu();
+  toggleHeaderEdit();
+}
+function menuToggleTheme(){
+  toggleTheme();
+  closeMainMenu();
+}
+
+/* ============ THEME ============ */
+function toggleTheme(){
+  const body = document.body;
+  const isDark = body.getAttribute("data-theme") === "dark";
+  body.setAttribute("data-theme", isDark ? "light" : "dark");
+  document.getElementById("menuThemeToggle").textContent = isDark ? "🌙 Dark Mode" : "☀️ Light Mode";
+  localStorage.setItem("mfq_theme", isDark ? "light" : "dark");
+}
+function restoreTheme(){
+  const t = localStorage.getItem("mfq_theme") || "light";
+  document.body.setAttribute("data-theme", t);
+  document.getElementById("menuThemeToggle").textContent = t === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+}
+
+/* ============ LOGO ============ */
+function bindLogoUpload(){
+  document.getElementById("logoInput").addEventListener("change", function(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      localStorage.setItem("mfq_logo", ev.target.result);
+      applyLogo(ev.target.result);
+      showToast("Logo uploaded and saved!");
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function restoreLogo(){
+  const logo = localStorage.getItem("mfq_logo");
+  if(logo) applyLogo(logo);
+}
+function applyLogo(dataUrl){
+  const img = document.getElementById("logoImg");
+  img.src = dataUrl;
+  img.style.display = "block";
+  document.getElementById("logoPlaceholder").style.display = "none";
+  const printLogo = document.getElementById("printLogo");
+  printLogo.src = dataUrl;
+  printLogo.style.display = "block";
+  const tdPrintLogo = document.getElementById("tdPrintLogo");
+  if(tdPrintLogo){
+    tdPrintLogo.src = dataUrl;
+    tdPrintLogo.style.display = "block";
+  }
+  const blankPrintLogo = document.getElementById("blankPrintLogo");
+  if(blankPrintLogo){
+    blankPrintLogo.src = dataUrl;
+    blankPrintLogo.style.display = "block";
+  }
+}
+
+/* ============ HEADER INFO (Org Head / Management — used everywhere) ============ */
+function getHeaderInfo(){
+  return loadJSON("mfq_header_info", { orgHead: "Sir Faizan", management: "Sir Touqeer" });
+}
+
+function refreshHeaderInfoDisplays(){
+  const hdr = getHeaderInfo();
+  document.querySelectorAll(".orgHeadText").forEach(el => el.textContent = hdr.orgHead);
+  document.querySelectorAll(".managementText").forEach(el => el.textContent = hdr.management);
+}
+
+function restoreHeaderInfo(){
+  refreshHeaderInfoDisplays();
+}
+
+function toggleHeaderEdit(){
+  const hdr = getHeaderInfo();
+  document.getElementById("orgHeadInput").value = hdr.orgHead;
+  document.getElementById("managementInput").value = hdr.management;
+  document.getElementById("headerInfoDisplay").style.display = "none";
+  document.getElementById("headerInfoEdit").style.display = "block";
+}
+
+function saveHeaderInfo(){
+  const orgHead = document.getElementById("orgHeadInput").value.trim() || "Sir Faizan";
+  const management = document.getElementById("managementInput").value.trim() || "Sir Touqeer";
+  saveJSON("mfq_header_info", { orgHead, management });
+  refreshHeaderInfoDisplays();
+  document.getElementById("headerInfoDisplay").style.display = "block";
+  document.getElementById("headerInfoEdit").style.display = "none";
+  showToast("Header names updated!");
+}
+
+function cancelHeaderEdit(){
+  document.getElementById("headerInfoDisplay").style.display = "block";
+  document.getElementById("headerInfoEdit").style.display = "none";
+}
+
+/* ============ TOAST ============ */
+let toastTimer = null;
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove("show"), 2200);
+}
+
+/* ============ STUDENTS CRUD ============ */
+function genId(){
+  return "s_" + Date.now() + "_" + Math.floor(Math.random()*10000);
+}
+
+function saveStudent(){
+  const name = document.getElementById("stuName").value.trim();
+  const father = document.getElementById("stuFather").value.trim();
+  const roll = document.getElementById("stuRoll").value.trim();
+  const cls = document.getElementById("stuClass").value;
+  const isSpecial = cls === SPECIAL_CLASS_NAME;
+  const course = document.getElementById("stuCourse").value.trim();
+
+  if(!name || !father || !roll || !cls){
+    showToast("Please fill in all student fields.");
+    return;
+  }
+  if(isSpecial && !course){
+    showToast("Please fill in the Course Name for Special Class.");
+    return;
+  }
+
+  if(editingId){
+    const idx = students.findIndex(s => s.id === editingId);
+    if(idx !== -1){
+      students[idx] = {...students[idx], name, father, roll, class: cls, course: isSpecial ? course : ""};
+    }
+    showToast("Student updated successfully!");
+    cancelEdit();
+  }else{
+    students.push({id: genId(), name, father, roll, class: cls, course: isSpecial ? course : ""});
+    showToast("Student added successfully!");
+  }
+
+  saveJSON("mfq_students", students);
+  clearStudentForm();
+  renderStudentTable();
+  renderAttendance();
+  renderDashboard();
+}
+
+function clearStudentForm(){
+  document.getElementById("stuName").value = "";
+  document.getElementById("stuFather").value = "";
+  document.getElementById("stuRoll").value = "";
+  document.getElementById("stuCourse").value = "";
+  refreshStuCourseUI();
+}
+
+function refreshStuCourseUI(){
+  const cls = document.getElementById("stuClass").value;
+  document.getElementById("stuCourseField").style.display = (cls === SPECIAL_CLASS_NAME) ? "block" : "none";
+}
+
+function editStudent(id){
+  const s = students.find(s => s.id === id);
+  if(!s) return;
+  editingId = id;
+  document.getElementById("stuName").value = s.name;
+  document.getElementById("stuFather").value = s.father;
+  document.getElementById("stuRoll").value = s.roll;
+  document.getElementById("stuClass").value = s.class;
+  document.getElementById("stuCourse").value = s.course || "";
+  refreshStuCourseUI();
+  document.getElementById("studentFormTitle").textContent = "✏️ Edit Student";
+  document.getElementById("saveStuBtn").textContent = "💾 Update Student";
+  document.getElementById("cancelEditBtn").style.display = "inline-flex";
+  document.getElementById("page-students").scrollIntoView({behavior:"smooth"});
+}
+
+function cancelEdit(){
+  editingId = null;
+  clearStudentForm();
+  document.getElementById("studentFormTitle").textContent = "➕ Add Student";
+  document.getElementById("saveStuBtn").textContent = "💾 Save Student";
+  document.getElementById("cancelEditBtn").style.display = "none";
+}
+
+function deleteStudent(id){
+  deleteTargetId = id;
+  document.getElementById("deleteModal").classList.add("active");
+}
+function closeModal(){
+  deleteTargetId = null;
+  document.getElementById("deleteModal").classList.remove("active");
+}
+function confirmDelete(){
+  if(deleteTargetId){
+    students = students.filter(s => s.id !== deleteTargetId);
+    saveJSON("mfq_students", students);
+    // remove from attendance records too
+    Object.keys(attendance).forEach(key => {
+      if(attendance[key][deleteTargetId]) delete attendance[key][deleteTargetId];
+    });
+    saveJSON("mfq_attendance", attendance);
+    renderStudentTable();
+    renderAttendance();
+    renderDashboard();
+    showToast("Student deleted.");
+  }
+  closeModal();
+}
+
+function renderStudentTable(){
+  const tbody = document.getElementById("studentTableBody");
+  const search = document.getElementById("stuSearch").value.toLowerCase().trim();
+  const filterClass = document.getElementById("stuFilterClass").value;
+
+  let list = students.slice();
+  if(filterClass && filterClass !== "ALL"){
+    list = list.filter(s => s.class === filterClass);
+  }
+  if(search){
+    list = list.filter(s =>
+      s.name.toLowerCase().includes(search) ||
+      s.father.toLowerCase().includes(search) ||
+      s.roll.toLowerCase().includes(search) ||
+      s.class.toLowerCase().includes(search)
+    );
+  }
+  list.sort((a,b) => a.class.localeCompare(b.class) || a.roll.localeCompare(b.roll, undefined, {numeric:true}));
+
+  tbody.innerHTML = "";
+  document.getElementById("studentEmpty").style.display = list.length ? "none" : "block";
+
+  list.forEach(s => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${escapeHtml(s.roll)}</td>
+      <td>${escapeHtml(s.name)}</td>
+      <td>${escapeHtml(s.father)}</td>
+      <td>${escapeHtml(s.class)}${s.class === SPECIAL_CLASS_NAME && s.course ? " <span style=\"color:var(--text-soft);font-size:12px;\">(" + escapeHtml(s.course) + ")</span>" : ""}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="editStudent('${s.id}')">✏️ Edit</button>
+        <button class="btn btn-red btn-sm" onclick="deleteStudent('${s.id}')">🗑️ Delete</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ============ ATTENDANCE ============ */
+function attKey(cls, date){
+  return cls + "|" + date;
+}
+
+/* ============ SPECIAL CLASS COURSE (shared by Attendance + Test Data) ============ */
+const SPECIAL_CLASS_NAME = "Special Class";
+let courseData = loadJSON("mfq_course_data", {}); // key: cls|date -> course string
+
+function getCourseValue(cls, date){
+  if(!cls || !date) return "";
+  return courseData[attKey(cls, date)] || "";
+}
+
+function saveCourseValue(cls, date, value){
+  if(!cls || !date) return;
+  courseData[attKey(cls, date)] = value;
+  saveJSON("mfq_course_data", courseData);
+}
+
+function refreshAttCourseUI(){
+  const cls = document.getElementById("attClass").value;
+  const date = document.getElementById("attDate").value;
+  const field = document.getElementById("attCourseField");
+  if(cls === SPECIAL_CLASS_NAME){
+    field.style.display = "block";
+    document.getElementById("attCourse").value = getCourseValue(cls, date);
+  } else {
+    field.style.display = "none";
+  }
+}
+
+function onAttCourseInput(){
+  const cls = document.getElementById("attClass").value;
+  const date = document.getElementById("attDate").value;
+  saveCourseValue(cls, date, document.getElementById("attCourse").value);
+}
+
+function refreshTdCourseUI(){
+  const cls = document.getElementById("tdClass").value;
+  const date = document.getElementById("tdDate").value;
+  const courseField = document.getElementById("tdCourseField");
+  const subjectField = document.getElementById("tdSubjectField");
+  if(cls === SPECIAL_CLASS_NAME){
+    courseField.style.display = "block";
+    subjectField.style.display = "none";
+    document.getElementById("tdCourse").value = getCourseValue(cls, date);
+  } else {
+    courseField.style.display = "none";
+    subjectField.style.display = "block";
+  }
+}
+
+function onTdCourseInput(){
+  const cls = document.getElementById("tdClass").value;
+  const date = document.getElementById("tdDate").value;
+  saveCourseValue(cls, date, document.getElementById("tdCourse").value);
+}
+
+/**
+ * Validates the Course field when Special Class is selected.
+ * Returns the value to use as the "Class:"/"Course:" line — either
+ * {label:"Class:", value: cls} or {label:"Course:", value: course}.
+ * Returns null (and shows a toast) if Special Class is selected but Course is empty.
+ */
+function resolveClassOrCourse(cls, courseInputId){
+  if(cls === SPECIAL_CLASS_NAME){
+    const course = document.getElementById(courseInputId).value.trim();
+    if(!course){
+      showToast("Please fill the Course field for Special Class.");
+      return null;
+    }
+    return { label: "Course:", value: course };
+  }
+  return { label: "Class:", value: cls };
+}
+
+function updateDateInfo(dateStr, dayEl, monthEl, yearEl){
+  if(!dateStr){
+    dayEl.textContent = "-"; monthEl.textContent = "-"; yearEl.textContent = "-";
+    return;
+  }
+  const d = new Date(dateStr + "T00:00:00");
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  dayEl.textContent = days[d.getDay()];
+  monthEl.textContent = months[d.getMonth()];
+  yearEl.textContent = d.getFullYear();
+}
+
+function renderAttendance(){
+  const cls = document.getElementById("attClass").value;
+  const date = document.getElementById("attDate").value;
+  updateDateInfo(date, document.getElementById("attDay"), document.getElementById("attMonth"), document.getElementById("attYear"));
+
+  const tbody = document.getElementById("attendanceTableBody");
+  tbody.innerHTML = "";
+
+  let list = students.filter(s => s.class === cls);
+  list.sort((a,b) => a.roll.localeCompare(b.roll, undefined, {numeric:true}));
+
+  document.getElementById("attendanceEmpty").style.display = list.length ? "none" : "block";
+  if(!date || !cls) return;
+
+  const key = attKey(cls, date);
+  const record = attendance[key] || {};
+
+  list.forEach(s => {
+    const status = record[s.id] || "";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${escapeHtml(s.roll)}</td>
+      <td>${escapeHtml(s.name)}</td>
+      <td>${escapeHtml(s.father)}</td>
+      <td>
+        <button class="status-btn status-P ${status==='P'?'on':''}" onclick="setStatus('${s.id}','P')" title="Present">P</button>
+        <button class="status-btn status-A ${status==='A'?'on':''}" onclick="setStatus('${s.id}','A')" title="Absent">A</button>
+        <button class="status-btn status-L ${status==='L'?'on':''}" onclick="setStatus('${s.id}','L')" title="Leave">L</button>
+      </td>
+      <td>${status ? `<span class="badge badge-${status}">${STATUS_LABEL[status]}</span>` : `<span class="badge" style="background:var(--border);color:var(--text-soft);">Not Marked</span>`}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function setStatus(studentId, status){
+  const cls = document.getElementById("attClass").value;
+  const date = document.getElementById("attDate").value;
+  if(!cls || !date) return;
+  const key = attKey(cls, date);
+  if(!attendance[key]) attendance[key] = {};
+  // toggle off if same status clicked again
+  if(attendance[key][studentId] === status){
+    delete attendance[key][studentId];
+  }else{
+    attendance[key][studentId] = status;
+  }
+  saveJSON("mfq_attendance", attendance);
+  renderAttendance();
+  renderDashboard();
+}
+
+function markAll(status){
+  const cls = document.getElementById("attClass").value;
+  const date = document.getElementById("attDate").value;
+  if(!cls || !date) return;
+  const key = attKey(cls, date);
+  if(!attendance[key]) attendance[key] = {};
+  const list = students.filter(s => s.class === cls);
+  list.forEach(s => attendance[key][s.id] = status);
+  saveJSON("mfq_attendance", attendance);
+  renderAttendance();
+  renderDashboard();
+  showToast(`All students marked as ${STATUS_LABEL[status]}.`);
+}
+
+/* ============ DASHBOARD ============ */
+function renderDashboard(){
+  const cls = document.getElementById("dashClass").value;
+  const date = document.getElementById("dashDate").value;
+
+  let list = cls === "ALL" ? students.slice() : students.filter(s => s.class === cls);
+  const total = list.length;
+
+  let present=0, absent=0, leave=0;
+
+  if(date){
+    if(cls === "ALL"){
+      CLASSES.forEach(c => {
+        const rec = attendance[attKey(c, date)] || {};
+        Object.values(rec).forEach(st => {
+          if(st==="P") present++;
+          else if(st==="A") absent++;
+          else if(st==="L") leave++;
+        });
+      });
+    }else{
+      const rec = attendance[attKey(cls, date)] || {};
+      Object.values(rec).forEach(st => {
+        if(st==="P") present++;
+        else if(st==="A") absent++;
+        else if(st==="L") leave++;
+      });
+    }
+  }
+
+  const marked = present + absent + leave;
+  const pct = marked > 0 ? Math.round((present / marked) * 100) : 0;
+
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statPresent").textContent = present;
+  document.getElementById("statAbsent").textContent = absent;
+  document.getElementById("statLeave").textContent = leave;
+  document.getElementById("statPct").textContent = pct + "%";
+
+  const tbody = document.querySelector("#classSummaryTable tbody");
+  tbody.innerHTML = "";
+  CLASSES.forEach(c => {
+    const count = students.filter(s => s.class === c).length;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${c}</td><td>${count}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ============ HISTORY ============ */
+function saveHistory(){
+  const cls = document.getElementById("attClass").value;
+  const date = document.getElementById("attDate").value;
+  if(!cls || !date){ showToast("Select class and date first."); return; }
+
+  const resolved = resolveClassOrCourse(cls, "attCourse");
+  if(!resolved) return;
+
+  const list = students.filter(s => s.class === cls).sort((a,b)=>a.roll.localeCompare(b.roll, undefined,{numeric:true}));
+  if(!list.length){ showToast("No students in this class."); return; }
+
+  const key = attKey(cls, date);
+  const rec = attendance[key] || {};
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const d = new Date(date + "T00:00:00");
+
+  const records = list.map(s => ({
+    name: s.name, father: s.father, roll: s.roll,
+    status: rec[s.id] || ""
+  }));
+
+  let present=0, absent=0, leave=0;
+  records.forEach(r => {
+    if(r.status==="P") present++;
+    else if(r.status==="A") absent++;
+    else if(r.status==="L") leave++;
+  });
+
+  history.unshift({
+    id: genId(),
+    class: cls,
+    course: cls === SPECIAL_CLASS_NAME ? resolved.value : "",
+    date: date,
+    day: days[d.getDay()],
+    present, absent, leave,
+    records,
+    savedAt: new Date().toLocaleString()
+  });
+
+  saveJSON("mfq_history", history);
+  renderHistory();
+  showToast("Attendance saved to history!");
+}
+
+function renderHistory(){
+  renderAttendanceHistoryTable();
+  renderTestHistoryTable();
+}
+
+function renderAttendanceHistoryTable(){
+  const tbody = document.getElementById("historyTableBody");
+  tbody.innerHTML = "";
+  document.getElementById("historyEmpty").style.display = history.length ? "none" : "block";
+
+  history.forEach(h => {
+    const tr = document.createElement("tr");
+    const classDisplay = h.course ? ("Course: " + h.course) : h.class;
+    tr.innerHTML = `
+      <td>${h.date}</td>
+      <td>${h.day}</td>
+      <td>${escapeHtml(classDisplay)}</td>
+      <td><span class="badge badge-P">${h.present}</span></td>
+      <td><span class="badge badge-A">${h.absent}</span></td>
+      <td><span class="badge badge-L">${h.leave}</span></td>
+      <td>${h.savedAt}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="loadHistoryToAttendance('${h.id}')">👁️ View</button>
+        <button class="btn btn-red btn-sm" onclick="deleteHistory('${h.id}')">🗑️</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderTestHistoryTable(){
+  const tbody = document.getElementById("testHistoryTableBody");
+  tbody.innerHTML = "";
+  document.getElementById("testHistoryEmpty").style.display = testHistory.length ? "none" : "block";
+
+  testHistory.forEach(h => {
+    const tr = document.createElement("tr");
+    const classDisplay = h.course ? ("Course: " + h.course) : h.class;
+    tr.innerHTML = `
+      <td>${h.date}</td>
+      <td>${h.day}</td>
+      <td>${escapeHtml(classDisplay)}</td>
+      <td>${escapeHtml(h.subject || "-")}</td>
+      <td>${escapeHtml(h.type)}</td>
+      <td>${h.total !== "" && h.total !== undefined ? escapeHtml(String(h.total)) : "-"}</td>
+      <td>${h.savedAt}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="loadHistoryToTestData('${h.id}')">👁️ View</button>
+        <button class="btn btn-red btn-sm" onclick="deleteTestHistory('${h.id}')">🗑️</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function deleteHistory(id){
+  history = history.filter(h => h.id !== id);
+  saveJSON("mfq_history", history);
+  renderHistory();
+  showToast("History record deleted.");
+}
+
+function deleteTestHistory(id){
+  testHistory = testHistory.filter(h => h.id !== id);
+  saveJSON("mfq_test_history", testHistory);
+  renderHistory();
+  showToast("Test history record deleted.");
+}
+
+function loadHistoryToAttendance(id){
+  const h = history.find(h => h.id === id);
+  if(!h) return;
+  document.getElementById("attClass").value = h.class;
+  document.getElementById("attDate").value = h.date;
+  refreshAttCourseUI();
+  renderAttendance();
+  showPage("attendance");
+}
+
+function loadHistoryToTestData(id){
+  const h = testHistory.find(h => h.id === id);
+  if(!h) return;
+  document.getElementById("tdClass").value = h.class;
+  document.getElementById("tdDate").value = h.date;
+  document.getElementById("tdTestType").value = h.type;
+  refreshTdCourseUI();
+  if(h.class === SPECIAL_CLASS_NAME){
+    document.getElementById("tdCourse").value = h.course || h.subject || "";
+    saveCourseValue(h.class, h.date, document.getElementById("tdCourse").value);
+  } else {
+    document.getElementById("tdSubject").value = h.subject || "";
+  }
+  renderTestData();
+  showPage("testdata");
+}
+
+/* ============ PRINT ============ */
+function buildPrintArea(){
+  const cls = document.getElementById("attClass").value;
+  const date = document.getElementById("attDate").value;
+  if(!cls || !date){ showToast("Select class and date first."); return false; }
+
+  const resolved = resolveClassOrCourse(cls, "attCourse");
+  if(!resolved) return false;
+
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const d = new Date(date + "T00:00:00");
+
+  document.getElementById("printClassLabel").textContent = resolved.label;
+  document.getElementById("printClass").textContent = resolved.value;
+  document.getElementById("printDate").textContent = date;
+  document.getElementById("printDay").textContent = days[d.getDay()];
+
+  const list = students.filter(s => s.class === cls).sort((a,b)=>a.roll.localeCompare(b.roll, undefined,{numeric:true}));
+  const rec = attendance[attKey(cls,date)] || {};
+
+  const tbody = document.getElementById("printTableBody");
+  tbody.innerHTML = "";
+  list.forEach(s => {
+    const status = rec[s.id] || "-";
+    const label = STATUS_LABEL[status] || "Not Marked";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td style="padding:6px;border:1px solid #ccc;">${escapeHtml(s.roll)}</td>
+      <td style="padding:6px;border:1px solid #ccc;">${escapeHtml(s.name)}</td>
+      <td style="padding:6px;border:1px solid #ccc;">${escapeHtml(s.father)}</td>
+      <td style="padding:6px;border:1px solid #ccc;">${label}</td>`;
+    tbody.appendChild(tr);
+  });
+  return true;
+}
+
+function printAttendance(){
+  if(buildPrintArea()){
+    document.getElementById("printArea").classList.add("print-active");
+    document.getElementById("testPrintArea").classList.remove("print-active");
+    document.getElementById("blankPrintArea").classList.remove("print-active");
+    window.print();
+  }
+}
+
+/* ============ PNG DOWNLOAD (Canvas) ============ */
+function downloadPNG(){
+  const cls = document.getElementById("attClass").value;
+  const date = document.getElementById("attDate").value;
+  if(!cls || !date){ showToast("Select class and date first."); return; }
+
+  const resolved = resolveClassOrCourse(cls, "attCourse");
+  if(!resolved) return;
+
+  const list = students.filter(s => s.class === cls).sort((a,b)=>a.roll.localeCompare(b.roll, undefined,{numeric:true}));
+  if(!list.length){ showToast("No students to export."); return; }
+
+  const rec = attendance[attKey(cls,date)] || {};
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const d = new Date(date + "T00:00:00");
+  const dayName = days[d.getDay()];
+
+  const rowH = 34;
+  const headerH = 150;
+  const colX = [20, 100, 340, 600, 760];
+  const width = 800;
+  const height = headerH + (list.length+1) * rowH + 40;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+
+  // background
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,width,height);
+
+  // header gradient bar
+  const grad = ctx.createLinearGradient(0,0,width,0);
+  grad.addColorStop(0, "#0b2a5b");
+  grad.addColorStop(1, "#2563c9");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,width,90);
+
+  const hdr = getHeaderInfo();
+  function drawLogoAndText(){
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 24px Segoe UI, Arial";
+    ctx.fillText("MFQ Academy", 20, 38);
+    ctx.font = "13px Segoe UI, Arial";
+    ctx.fillText("Head of Organization: " + hdr.orgHead + "   |   Management: " + hdr.management, 20, 60);
+
+    // gold divider
+    ctx.fillStyle = "#d4a72c";
+    ctx.fillRect(0, 90, width, 4);
+
+    ctx.fillStyle = "#132145";
+    ctx.font = "bold 14px Segoe UI, Arial";
+    ctx.fillText(resolved.label + " " + resolved.value, 20, 118);
+    ctx.fillText("Date: " + date, 260, 118);
+    ctx.fillText("Day: " + dayName, 480, 118);
+
+    drawTable();
+  }
+
+  function drawTable(){
+    let y = headerH;
+    // header row
+    ctx.fillStyle = "#123a7a";
+    ctx.fillRect(20, y, width-40, rowH);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 13px Segoe UI, Arial";
+    ctx.fillText("Roll No", colX[0]+5, y+22);
+    ctx.fillText("Name", colX[1]+5, y+22);
+    ctx.fillText("Father Name", colX[2]+5, y+22);
+    ctx.fillText("Status", colX[3]+5, y+22);
+    y += rowH;
+
+    ctx.font = "13px Segoe UI, Arial";
+    list.forEach((s, i) => {
+      ctx.fillStyle = i % 2 === 0 ? "#eef2fb" : "#ffffff";
+      ctx.fillRect(20, y, width-40, rowH);
+      ctx.strokeStyle = "#dbe3f5";
+      ctx.strokeRect(20, y, width-40, rowH);
+      ctx.fillStyle = "#132145";
+      ctx.fillText(s.roll, colX[0]+5, y+22);
+      ctx.fillText(s.name, colX[1]+5, y+22);
+      ctx.fillText(s.father, colX[2]+5, y+22);
+
+      const status = rec[s.id] || "";
+      let color = "#566785", label = "Not Marked";
+      if(status==="P"){ color="#1f9d55"; label="Present"; }
+      else if(status==="A"){ color="#d64545"; label="Absent"; }
+      else if(status==="L"){ color="#b8891a"; label="Leave"; }
+
+      ctx.fillStyle = color;
+      ctx.font = "bold 13px Segoe UI, Arial";
+      ctx.fillText(label, colX[3]+5, y+22);
+      ctx.font = "13px Segoe UI, Arial";
+      y += rowH;
+    });
+
+    // trigger download
+    const link = document.createElement("a");
+    link.download = `MFQ_Attendance_${cls.replace(/\s+/g,'_')}_${date}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    showToast("Attendance image downloaded!");
+  }
+
+  const logoData = localStorage.getItem("mfq_logo");
+  if(logoData){
+    const img = new Image();
+    img.onload = function(){
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(width-55, 45, 32, 0, Math.PI*2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(img, width-87, 13, 64, 64);
+      ctx.restore();
+      drawLogoAndText();
+    };
+    img.onerror = drawLogoAndText;
+    img.src = logoData;
+  } else {
+    drawLogoAndText();
+  }
+}
+
+/* ============ TEST DATA ============ */
+const MAX_TEST_ROWS = 80;
+let testData = loadJSON("mfq_testdata", {}); // key: class|date|subject|type -> {total, marks:{studentId: obtained}}
+
+function testKey(cls, date, subject, type){
+  return cls + "|" + date + "|" + (subject || "").trim() + "|" + type;
+}
+
+function currentTestMeta(){
+  const cls = document.getElementById("tdClass").value;
+  const date = document.getElementById("tdDate").value;
+  const isSpecial = cls === SPECIAL_CLASS_NAME;
+  const subject = isSpecial
+    ? document.getElementById("tdCourse").value.trim()
+    : document.getElementById("tdSubject").value.trim();
+  return {
+    cls: cls,
+    date: date,
+    subject: subject,
+    type: document.getElementById("tdTestType").value,
+    isSpecial: isSpecial
+  };
+}
+
+function renderTestData(){
+  const { cls, date, subject, type } = currentTestMeta();
+  updateDateInfo(date, document.getElementById("tdDay"), document.getElementById("tdMonth"), document.getElementById("tdYear"));
+
+  const tbody = document.getElementById("testDataTableBody");
+  tbody.innerHTML = "";
+
+  let list = students.filter(s => s.class === cls);
+  list.sort((a,b) => a.roll.localeCompare(b.roll, undefined, {numeric:true}));
+  list = list.slice(0, MAX_TEST_ROWS);
+
+  document.getElementById("testDataEmpty").style.display = list.length ? "none" : "block";
+
+  const key = testKey(cls, date, subject, type);
+  const rec = testData[key] || {};
+  const totalVal = rec.total !== undefined ? rec.total : "";
+  const marksObj = rec.marks || {};
+
+  document.getElementById("tdTotalMarks").value = totalVal;
+
+  if(!date || !cls) return;
+
+  const totalDisplay = totalVal !== "" ? totalVal : "-";
+
+  list.forEach((s, i) => {
+    const obtained = marksObj[s.id] !== undefined ? marksObj[s.id] : "";
+    const pctText = calcPctText(totalVal, obtained);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${escapeHtml(s.name)}</td>
+      <td class="total-cell">${totalDisplay}</td>
+      <td><input type="number" min="0" class="marks-input" id="obtained_${s.id}" value="${escapeHtml(String(obtained))}" oninput="updateTestRow('${s.id}')"></td>
+      <td id="pct_${s.id}">${pctText}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function calcPctText(total, obtained){
+  const t = parseFloat(total), o = parseFloat(obtained);
+  if(!isNaN(t) && t > 0 && !isNaN(o)) return Math.round((o/t)*100) + "%";
+  return "-";
+}
+
+function ensureTestRecord(key, totalFallback){
+  if(!testData[key]) testData[key] = { total: totalFallback !== undefined ? totalFallback : "", marks: {} };
+  if(!testData[key].marks) testData[key].marks = {};
+  return testData[key];
+}
+
+function updateTotalMarks(){
+  const totalVal = document.getElementById("tdTotalMarks").value;
+  const { cls, date, subject, type } = currentTestMeta();
+  if(!cls || !date) return;
+  const key = testKey(cls, date, subject, type);
+  const rec = ensureTestRecord(key, totalVal);
+  rec.total = totalVal;
+  saveJSON("mfq_testdata", testData);
+
+  document.querySelectorAll(".total-cell").forEach(el => {
+    el.textContent = totalVal !== "" ? totalVal : "-";
+  });
+  document.querySelectorAll('[id^="obtained_"]').forEach(input => {
+    const studentId = input.id.replace("obtained_","");
+    const pctEl = document.getElementById("pct_"+studentId);
+    if(pctEl) pctEl.textContent = calcPctText(totalVal, input.value);
+  });
+}
+
+function updateTestRow(studentId){
+  const obtainedEl = document.getElementById("obtained_"+studentId);
+  const totalVal = document.getElementById("tdTotalMarks").value;
+  const pctEl = document.getElementById("pct_"+studentId);
+  pctEl.textContent = calcPctText(totalVal, obtainedEl.value);
+
+  const { cls, date, subject, type } = currentTestMeta();
+  if(!cls || !date) return;
+  const key = testKey(cls, date, subject, type);
+  const rec = ensureTestRecord(key, totalVal);
+  rec.marks[studentId] = obtainedEl.value;
+  saveJSON("mfq_testdata", testData);
+}
+
+function buildTestPrintArea(){
+  const { cls, date, subject, type, isSpecial } = currentTestMeta();
+  if(!cls || !date){ showToast("Select class and date first."); return false; }
+
+  const resolved = resolveClassOrCourse(cls, "tdCourse");
+  if(!resolved) return false;
+
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const d = new Date(date + "T00:00:00");
+
+  document.getElementById("tdPrintClassLabel").textContent = resolved.label;
+  document.getElementById("tdPrintClass").textContent = resolved.value;
+  document.getElementById("tdPrintType").textContent = type;
+  document.getElementById("tdPrintSubjectRow").style.display = isSpecial ? "none" : "block";
+  document.getElementById("tdPrintSubject").textContent = subject || "-";
+  document.getElementById("tdPrintDate").textContent = date;
+  document.getElementById("tdPrintDay").textContent = days[d.getDay()];
+
+  let list = students.filter(s => s.class === cls).sort((a,b)=>a.roll.localeCompare(b.roll, undefined,{numeric:true}));
+  list = list.slice(0, MAX_TEST_ROWS);
+  const rec = testData[testKey(cls, date, subject, type)] || {};
+  const totalVal = rec.total !== undefined ? rec.total : "";
+  const marksObj = rec.marks || {};
+
+  const tbody = document.getElementById("testPrintTableBody");
+  tbody.innerHTML = "";
+  list.forEach((s, i) => {
+    const obtained = marksObj[s.id] !== undefined ? marksObj[s.id] : "";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td style="padding:6px;border:1px solid #ccc;">${i+1}</td>
+      <td style="padding:6px;border:1px solid #ccc;">${escapeHtml(s.name)}</td>
+      <td style="padding:6px;border:1px solid #ccc;">${totalVal !== "" ? escapeHtml(String(totalVal)) : "-"}</td>
+      <td style="padding:6px;border:1px solid #ccc;">${obtained !== "" ? escapeHtml(String(obtained)) : "-"}</td>
+      <td style="padding:6px;border:1px solid #ccc;">${calcPctText(totalVal, obtained)}</td>`;
+    tbody.appendChild(tr);
+  });
+  return true;
+}
+
+function saveTestHistory(){
+  const { cls, date, subject, type, isSpecial } = currentTestMeta();
+  if(!cls || !date){ showToast("Select class and date first."); return; }
+
+  const resolved = resolveClassOrCourse(cls, "tdCourse");
+  if(!resolved) return;
+
+  let list = students.filter(s => s.class === cls).sort((a,b)=>a.roll.localeCompare(b.roll, undefined,{numeric:true}));
+  list = list.slice(0, MAX_TEST_ROWS);
+  if(!list.length){ showToast("No students in this class."); return; }
+
+  const rec = testData[testKey(cls, date, subject, type)] || {};
+  const totalVal = rec.total !== undefined ? rec.total : "";
+  const marksObj = rec.marks || {};
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const d = new Date(date + "T00:00:00");
+
+  const records = list.map(s => {
+    const obtained = marksObj[s.id] !== undefined ? marksObj[s.id] : "";
+    return {
+      name: s.name, father: s.father, roll: s.roll,
+      obtained: obtained,
+      percentage: calcPctText(totalVal, obtained)
+    };
+  });
+
+  testHistory.unshift({
+    id: genId(),
+    class: cls,
+    course: isSpecial ? resolved.value : "",
+    subject: subject,
+    type: type,
+    date: date,
+    day: days[d.getDay()],
+    total: totalVal,
+    records,
+    savedAt: new Date().toLocaleString()
+  });
+
+  saveJSON("mfq_test_history", testHistory);
+  renderHistory();
+  showToast("Test data saved to history!");
+}
+
+function printTestData(){
+  if(buildTestPrintArea()){
+    document.getElementById("testPrintArea").classList.add("print-active");
+    document.getElementById("printArea").classList.remove("print-active");
+    document.getElementById("blankPrintArea").classList.remove("print-active");
+    window.print();
+  }
+}
+
+function downloadTestPNG(){
+  const { cls, date, subject, type, isSpecial } = currentTestMeta();
+  if(!cls || !date){ showToast("Select class and date first."); return; }
+
+  const resolved = resolveClassOrCourse(cls, "tdCourse");
+  if(!resolved) return;
+
+  let list = students.filter(s => s.class === cls).sort((a,b)=>a.roll.localeCompare(b.roll, undefined,{numeric:true}));
+  list = list.slice(0, MAX_TEST_ROWS);
+  if(!list.length){ showToast("No students to export."); return; }
+
+  const rec = testData[testKey(cls, date, subject, type)] || {};
+  const totalVal = rec.total !== undefined ? rec.total : "";
+  const marksObj = rec.marks || {};
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const d = new Date(date + "T00:00:00");
+  const dayName = days[d.getDay()];
+
+  const rowH = 34;
+  const headerH = 170;
+  const colX = [20, 100, 380, 540, 700];
+  const width = 850;
+  const height = headerH + (list.length+1) * rowH + 40;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,width,height);
+
+  const grad = ctx.createLinearGradient(0,0,width,0);
+  grad.addColorStop(0, "#0b2a5b");
+  grad.addColorStop(1, "#2563c9");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,width,90);
+
+  const hdr = getHeaderInfo();
+  function drawLogoAndText(){
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 24px Segoe UI, Arial";
+    ctx.fillText("MFQ Academy", 20, 38);
+    ctx.font = "13px Segoe UI, Arial";
+    ctx.fillText("Head of Organization: " + hdr.orgHead + "   |   Management: " + hdr.management, 20, 60);
+
+    ctx.fillStyle = "#d4a72c";
+    ctx.fillRect(0, 90, width, 4);
+
+    ctx.fillStyle = "#132145";
+    ctx.font = "bold 14px Segoe UI, Arial";
+    ctx.fillText(resolved.label + " " + resolved.value, 20, 118);
+    ctx.fillText("Test Type: " + type, 260, 118);
+    ctx.fillText("Date: " + date, 500, 118);
+    if(isSpecial){
+      ctx.fillText("Total Marks: " + (totalVal !== "" ? totalVal : "-"), 20, 142);
+    } else {
+      ctx.fillText("Subject: " + (subject || "-"), 20, 142);
+      ctx.fillText("Total Marks: " + (totalVal !== "" ? totalVal : "-"), 260, 142);
+    }
+    ctx.fillText("Day: " + dayName, 500, 142);
+
+    drawTable();
+  }
+
+  function drawTable(){
+    let y = headerH;
+    ctx.fillStyle = "#123a7a";
+    ctx.fillRect(20, y, width-40, rowH);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 13px Segoe UI, Arial";
+    ctx.fillText("S.No", colX[0]+5, y+22);
+    ctx.fillText("Student Name", colX[1]+5, y+22);
+    ctx.fillText("Total", colX[2]+5, y+22);
+    ctx.fillText("Obtained", colX[3]+5, y+22);
+    ctx.fillText("Percentage", colX[4]+5, y+22);
+    y += rowH;
+
+    ctx.font = "13px Segoe UI, Arial";
+    list.forEach((s, i) => {
+      ctx.fillStyle = i % 2 === 0 ? "#eef2fb" : "#ffffff";
+      ctx.fillRect(20, y, width-40, rowH);
+      ctx.strokeStyle = "#dbe3f5";
+      ctx.strokeRect(20, y, width-40, rowH);
+      ctx.fillStyle = "#132145";
+
+      const obtained = marksObj[s.id] !== undefined ? marksObj[s.id] : "";
+      ctx.fillText(String(i+1), colX[0]+5, y+22);
+      ctx.fillText(s.name, colX[1]+5, y+22);
+      ctx.fillText(totalVal !== "" ? String(totalVal) : "-", colX[2]+5, y+22);
+      ctx.fillText(obtained !== "" ? String(obtained) : "-", colX[3]+5, y+22);
+      ctx.fillText(calcPctText(totalVal, obtained), colX[4]+5, y+22);
+
+      y += rowH;
+    });
+
+    const link = document.createElement("a");
+    const subjPart = (subject || "Test").replace(/\s+/g,'_');
+    link.download = `MFQ_TestData_${cls.replace(/\s+/g,'_')}_${subjPart}_${date}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    showToast("Test data image downloaded!");
+  }
+
+  const logoData = localStorage.getItem("mfq_logo");
+  if(logoData){
+    const img = new Image();
+    img.onload = function(){
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(width-55, 45, 32, 0, Math.PI*2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(img, width-87, 13, 64, 64);
+      ctx.restore();
+      drawLogoAndText();
+    };
+    img.onerror = drawLogoAndText;
+    img.src = logoData;
+  } else {
+    drawLogoAndText();
+  }
+}
+
+/* ============ BLANK PAGE ============ */
+const BLANK_MAX_CHARS = 45000;
+
+function saveBlankPage(){
+  const title = document.getElementById("blankTitle").value;
+  const body = document.getElementById("blankBody").value;
+  saveJSON("mfq_blankpage", { title, body });
+}
+
+function saveBlankPageDebounced(){
+  clearTimeout(blankSaveTimer);
+  blankSaveTimer = setTimeout(saveBlankPage, 400);
+}
+
+function updateBlankCharCount(){
+  const body = document.getElementById("blankBody").value;
+  document.getElementById("blankCharCount").textContent = body.length + " / " + BLANK_MAX_CHARS + " characters";
+}
+
+function handleBlankInput(){
+  updateBlankCharCount();
+  saveBlankPageDebounced();
+}
+
+function restoreBlankPage(){
+  const saved = loadJSON("mfq_blankpage", { title: "", body: "" });
+  document.getElementById("blankTitle").value = saved.title || "";
+  document.getElementById("blankBody").value = saved.body || "";
+  updateBlankCharCount();
+}
+
+function buildBlankPrintArea(){
+  const title = document.getElementById("blankTitle").value.trim();
+  const body = document.getElementById("blankBody").value;
+  if(!title && !body.trim()){ showToast("Add a subject or some content first."); return false; }
+
+  document.getElementById("blankPrintTitle").textContent = title || "-";
+  document.getElementById("blankPrintBody").textContent = body;
+  return true;
+}
+
+function printBlankPage(){
+  if(buildBlankPrintArea()){
+    document.getElementById("blankPrintArea").classList.add("print-active");
+    document.getElementById("printArea").classList.remove("print-active");
+    document.getElementById("testPrintArea").classList.remove("print-active");
+    window.print();
+  }
+}
+
+function wrapCanvasText(ctx, text, maxWidth){
+  const paragraphs = text.split("\n");
+  const lines = [];
+  paragraphs.forEach(para => {
+    if(para === ""){ lines.push(""); return; }
+    const words = para.split(" ");
+    let current = "";
+    words.forEach(word => {
+      const test = current ? current + " " + word : word;
+      if(ctx.measureText(test).width > maxWidth && current){
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    });
+    lines.push(current);
+  });
+  return lines;
+}
+
+function downloadBlankPNG(){
+  const title = document.getElementById("blankTitle").value.trim();
+  const body = document.getElementById("blankBody").value;
+  if(!title && !body.trim()){ showToast("Add a subject or some content first."); return; }
+
+  const width = 850;
+  const margin = 40;
+  const contentWidth = width - margin*2;
+  const bodyFont = "14px Segoe UI, Arial";
+  const lineHeight = 22;
+
+  const measureCanvas = document.createElement("canvas");
+  const mctx = measureCanvas.getContext("2d");
+  mctx.font = bodyFont;
+  const lines = wrapCanvasText(mctx, body || "", contentWidth);
+
+  const headerH = 150;
+  const bodyHeight = Math.max(lines.length, 1) * lineHeight;
+  const height = headerH + bodyHeight + 60;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,width,height);
+
+  const grad = ctx.createLinearGradient(0,0,width,0);
+  grad.addColorStop(0, "#0b2a5b");
+  grad.addColorStop(1, "#2563c9");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,width,90);
+
+  const hdr = getHeaderInfo();
+  function drawLogoAndText(){
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 24px Segoe UI, Arial";
+    ctx.fillText("MFQ Academy", 20, 38);
+    ctx.font = "13px Segoe UI, Arial";
+    ctx.fillText("Head of Organization: " + hdr.orgHead + "   |   Management: " + hdr.management, 20, 60);
+
+    ctx.fillStyle = "#d4a72c";
+    ctx.fillRect(0, 90, width, 4);
+
+    ctx.fillStyle = "#132145";
+    ctx.font = "bold 16px Segoe UI, Arial";
+    ctx.fillText("Subject: " + (title || "-"), margin, 122);
+
+    ctx.font = bodyFont;
+    let y = headerH;
+    lines.forEach(line => {
+      ctx.fillText(line, margin, y);
+      y += lineHeight;
+    });
+
+    const link = document.createElement("a");
+    const titleSlug = (title || "BlankPage").replace(/\s+/g,'_').slice(0,40);
+    const dateStr = new Date().toISOString().slice(0,10);
+    link.download = `MFQ_${titleSlug}_${dateStr}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    showToast("Page image downloaded!");
+  }
+
+  const logoData = localStorage.getItem("mfq_logo");
+  if(logoData){
+    const img = new Image();
+    img.onload = function(){
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(width-55, 45, 32, 0, Math.PI*2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(img, width-87, 13, 64, 64);
+      ctx.restore();
+      drawLogoAndText();
+    };
+    img.onerror = drawLogoAndText;
+    img.src = logoData;
+  } else {
+    drawLogoAndText();
+  }
+}
+
+/* ============ PWA: SERVICE WORKER REGISTRATION ============ */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(reg => console.log("Service worker registered:", reg.scope))
+      .catch(err => console.log("Service worker registration failed:", err));
+  });
+}
+</script>
+</body>
+</html>
+   
